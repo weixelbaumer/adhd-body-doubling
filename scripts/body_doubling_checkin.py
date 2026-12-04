@@ -97,13 +97,20 @@ def newest_open_session():
 
 
 def notify(title, body):
+    """Persistent on macOS: alert panel stays until dismissed (banners vanish after ~5 s)."""
     if os.environ.get("BODY_DOUBLING_NO_NOTIFY"):
         return
     def esc(s):
         return s.replace("\\", "\\\\").replace('"', '\\"')
-    script = f'display notification "{esc(body)}" with title "{esc(title)}" sound name "Glass"'
+    script = f'display alert "{esc(title)}" message "{esc(body)}" as informational buttons {{"OK"}} default button "OK"'
     try:
-        subprocess.run(["osascript", "-e", script], check=False, timeout=10, capture_output=True)
+        # detached: display alert blocks until dismissed, so it must outlive this script
+        subprocess.Popen(["osascript", "-e", script], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        subprocess.Popen(["afplay", "/System/Library/Sounds/Glass.aiff"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
     except (OSError, subprocess.SubprocessError):
         pass  # not macOS / no GUI session: the chat message still goes out
 

@@ -150,6 +150,10 @@ echo ""
 echo "4️⃣  What's your energy level right now? (1-10)"
 read -p "> " ENERGY_START
 
+echo ""
+echo "4b️⃣  How focused are you (1-10)? How many open loops in your head?"
+read -p "> " FOCUS_START
+
 # Step 5: Commit
 echo ""
 echo "═══════════════════════════════════════════════════════"
@@ -169,6 +173,9 @@ SMALLEST_ESC=$(json_escape "$SMALLEST_STEP")
 if ! [[ "${ENERGY_START:-5}" =~ ^[0-9]+$ ]]; then
   ENERGY_START=5
 fi
+if ! [[ "${FOCUS_START:-}" =~ ^[0-9]+$ ]]; then
+  FOCUS_START=null
+fi
 
 # Save session start data
 cat > "$SESSION_FILE" << EOF
@@ -184,6 +191,7 @@ cat > "$SESSION_FILE" << EOF
   "first_microstep": "$MICROSTEP_ESC",
   "smallest_step": "$SMALLEST_ESC",
   "energy_start": ${ENERGY_START:-5},
+  "focus_start": ${FOCUS_START:-null},
   "energy_end": null,
   "completion_rate": null,
   "what_worked": [],
